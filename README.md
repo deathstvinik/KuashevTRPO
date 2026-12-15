@@ -64,3 +64,31 @@ php -S localhost:8000 -t public
           │
           ▼
    [ HTML-витрина ] (карточки, форма фильтрации, статистика)
+
+---
+
+## Практическая работа №6: PHP. Работа с файлами, JSON, сессиями и подготовка к MVC
+- **Расположение:** папка шестой практической работы (`public/index.php`, `public/style.css`, `src/storage.php`, `src/render.php`, `templates/*.php`, `data/*.json`)
+- **Описание:** Учебное PHP-приложение для управления списком заметок. Реализует долговременное хранение записей в JSON, изоляцию состояния пользователя и flash-сообщения через `$_SESSION`, обработку форм по паттерну Post/Redirect/Get (PRG) и физическое разделение логики обработки запросов и представлений.
+
+### Архитектура и реализация
+               HTTP POST / GET
+                      │
+                      ▼
+[ public/index.php ] ◄───► [ $_SESSION ]
+               │             │
+               │ (чтение /   │ (передача подготовленных данных)
+               │  запись)    ▼
+               ▼       [ src/render.php ]
+        [ data/notes.json ]  │
+                             ▼
+                    [ templates/*.php ]
+
+- `public/index.php` — точка входа, переключение пользователя (`switch_user`), сброс сессии (`reset_session`), добавление заметок (`POST` + редирект) и обработка 404
+- `src/storage.php` — чтение и запись заметок в `data/notes.json` (`loadNotes`, `saveNotes`)
+- `src/render.php` и `templates/` — рендеринг страниц (`header.php`, `list.php`, `404.php`, `footer.php`) и оформление `public/style.css`
+- `data/session_scenarios.json` и `data/users.json` — тестовые сценарии сессий и список пользователей
+
+### Запуск
+php -S 127.0.0.1:8000 -t public
+Открыть в браузере: http://127.0.0.1:8000
