@@ -32,19 +32,20 @@
 ---
 
 ## Практическая работа №4: PHP — обработка CSV, фильтрация и формы
-- **Расположение:** папка четвёртой практической работы (`public/index.php`, `src/functions.php`, `data/`)[cite: 14, 16, 17]
-- **Описание:** PHP-приложение с выводом таблицы сотрудников из `employees.csv`, фильтрацией по отделу через `GET` (`?department=...`) и формой заявки с валидацией через `POST` и защитой от XSS (`htmlspecialchars`)[cite: 14, 16, 17].
+- **Расположение:** папка четвёртой практической работы (`public/index.php`, `src/functions.php`, `data/`)
+- **Описание:** PHP-приложение с выводом таблицы сотрудников из `employees.csv`, фильтрацией по отделу через `GET` (`?department=...`) и формой заявки с валидацией через `POST` и защитой от XSS (`htmlspecialchars`).
 
 ### Основные компоненты и логика
-- `src/functions.php` — функции `loadEmployees` (чтение `data/employees.csv`), `validateInput` (проверка имени, email, отдела и стажа от 0 до 50) и `e` (обёртка над `htmlspecialchars`)[cite: 14, 17].
-- `public/index.php` — обработка `$_GET`-фильтра и `$_POST`-формы, вывод таблицы, ошибок и сообщений об успехе[cite: 14, 16].
-- `data/form_cases.json` — тестовые сценарии проверки (`empty_name`, `bad_experience`, `valid`)[cite: 14, 15].
-- **Путь данных формы:** форма → `POST` → `trim` → `validateInput` → ошибки или «Заявка принята» → вывод через `htmlspecialchars`[cite: 14, 16, 17].
+- `src/functions.php` — функции `loadEmployees` (чтение `data/employees.csv`), `validateInput` (проверка имени, email, отдела и стажа от 0 до 50) и `e` (обёртка над `htmlspecialchars`).
+- `public/index.php` — обработка `$_GET`-фильтра и `$_POST`-формы, вывод таблицы, ошибок и сообщений об успехе.
+- `data/form_cases.json` — тестовые сценарии проверки (`empty_name`, `bad_experience`, `valid`).
+- **Путь данных формы:** форма → `POST` → `trim` → `validateInput` → ошибки или «Заявка принята» → вывод через `htmlspecialchars`.
 
 ### Запуск
-Требуется PHP 8 с включённым расширением `mbstring` (`extension=mbstring` в `php.ini`)[cite: 14]:
+Требуется PHP 8 с включённым расширением `mbstring` (`extension=mbstring` в `php.ini`):
 ```bash
 php -S localhost:8000 -t public
+```
 
 ---
 
@@ -64,6 +65,7 @@ php -S localhost:8000 -t public
           │
           ▼
    [ HTML-витрина ] (карточки, форма фильтрации, статистика)
+```
 
 ---
 
