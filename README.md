@@ -193,3 +193,43 @@ php -S 127.0.0.1:8000 -t public
 php -S 127.0.0.1:8000 -t public
 Открыть в браузере: http://127.0.0.1:8000/catalog
 ```
+---
+
+## Практическая работа №9: PHP MVC интернет-магазин. Корзина, сессии и сценарии проверки
+- **Расположение:** папка девятой практической работы (`public/index.php`, `public/style.css`, `public/assets/shop-logo.svg`, `src/Core/*.php`, `src/Model/*.php`, `src/Repository/*.php`, `src/Service/CartService.php`, `src/Controller/*.php`, `views/**`, `data/*.json`, `data/*.csv`, `docs/*.md`, `README.md`)
+- **Описание:** Реализация корзины с хранением состояния (`product_id` и количество от 1 до 99) в `$_SESSION['cart']`, обработкой изменений через `POST` с редиректом по паттерну PRG (`Redirect::to`) и одноразовыми flash-сообщениями (`Flash::set` / `Flash::pull`), расчётом позиций и суммы через сервисный слой (`CartService`), проверкой тестовых сценариев из `cart_scenarios.json` и `catalog_cases.csv` и обработкой ошибок (`404` / `500`).[cite: 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68]
+
+### Ключевые элементы и сценарии
+- **Модели, репозитории и сервис:**
+  - `src/Model/Product.php`, `src/Model/Category.php` и `src/Model/PageModel.php` — сущности с проверкой инвариантов в конструкторе, проверками наличия/категории и форматированием цены (`getFormattedPrice()`)
+  - `src/Repository/ProductRepository.php` и `src/Repository/CategoryRepository.php` — чтение и кэширование объектов из JSON с пропуском некорректных записей и сбором предупреждений (`getErrors()`), фильтрация по категории и сортировка (`price` или `strnatcmp` по названию)
+  - `src/Repository/CartScenarioRepository.php` и `src/Repository/CatalogCaseRepository.php` — загрузка тестовых сценариев корзины (`cart_scenarios.json`) и кейсов каталога (`catalog_cases.csv`)
+  - `src/Service/CartService.php` — операции `add`, `setQuantity`, `remove`, `items`, `lines`, `total`, `count` и `isEmpty` над массивом сессии по ссылке (`&$session`), с лимитом `MAX_QUANTITY = 99` и единым расчётом сумм (`lines()` и `total()`)
+- **Ядро, автозагрузчик и хелперы:**
+  - `src/Core/Router.php` и `src/Core/View.php` — загрузка маршрутов из `routes.csv`, нормализация пути, вызов контроллера или `ErrorController::notFound()`, рендер шаблона внутри `layout.php` с общими данными (`$shared`) и HTTP-кодом ответа
+  - `src/Core/Flash.php` и `src/Core/Redirect.php` — одноразовые сообщения в `$_SESSION['flash']` и HTTP-редиректы после `POST`
+  - `src/Core/CsvFile.php` и `src/Core/JsonFile.php` — чтение CSV с разделителем `;` (с очисткой BOM и пропуском неполных строк) и строгий парсинг JSON с выбросом `RuntimeException` при ошибках
+  - `src/Core/autoload.php` и `src/Core/helpers.php` — автозагрузка пространства имён `App\` из `src/` и функции форматирования `e()` и `money()`
+- **Контроллеры:**
+  - `CartController` — отображение корзины (`GET /cart`) и обработка действий `POST /cart/add`, `POST /cart/update`, `POST /cart/remove` с валидацией целых чисел, выставлением flash-сообщений и редиректом на `/cart`
+  - `CartCheckController` — проверка сценариев из `cart_scenarios.json` (`GET /check/cart`) через `CartService` над изолированным временным массивом `$state` без изменения реальной сессии
+  - `CatalogController` — фильтрация и сортировка каталога (`GET /catalog`), карточка товара (`GET /product?id=...` с `404` при отсутствии) и прогон кейсов из `catalog_cases.csv` (`GET /check`)
+  - `HomeController` и `ErrorController` — главная и «О магазине» (`GET /`, `GET /about`), а также страницы `404` и `500`
+- **Шаблоны представлений:**
+  - `views/layout.php`, `views/home/index.php` и `views/home/about.php` — общий макет с навигацией, счётчиком `Корзина (N)`, одноразовыми flash-сообщениями, hero-блоком и списком преимуществ
+  - `views/catalog/index.php`, `views/catalog/show.php` и `views/catalog/not-found.php` — форма фильтрации/сортировки, предупреждения о пропущенных строках, карточки товаров с кнопкой «В корзину» (`POST /cart/add`), детальная страница товара и экран отсутствующего товара
+  - `views/cart/index.php` — таблица позиций корзины, формы изменения количества (`1..99`, `POST /cart/update`) и удаления (`POST /cart/remove`), подсчёт «Итого» и состояние пустой корзины
+  - `views/cart/check.php` и `views/catalog/check.php` — таблицы результатов прогона сценариев из `cart_scenarios.json` и `catalog_cases.csv`
+  - `views/errors/404.php` и `views/errors/500.php` — страницы `404` и `500` с экранированием через `e()`
+- **Точка входа и статика:** `public/index.php` запускает `session_start()` до вывода, подключает автозагрузчик и хелперы, инициализирует репозитории, `CartService` на `$_SESSION`, контроллеры и маршруты из `data/routes.csv`, а также отдаёт статику (`css`, `svg`) и перехватывает `RuntimeException` через `ErrorController::serverError()`, при этом стили корзины, flash-сообщений и витрины описаны в `public/style.css`, а логотип/иллюстрация — в `public/assets/shop-logo.svg`
+- **Данные, сценарии и документация:** `data/products.json` и `data/categories.json` задают каталог товаров и категорий (в `products.json` для ПР-09 добавлено поле `category_id` для совместимости с фильтром категорий, при этом `Product` и `ProductRepository` допускают отсутствие `category_id` и `stock`), `data/cart_scenarios.json` описывает шаги проверки корзины (`add`, `remove`, `set`) и ожидаемое состояние, `data/catalog_cases.csv` — пересчитанные кейсы каталога, `data/pages.json` хранит данные страниц, пошаговая ручная проверка описана в `docs/checklist.md`, ответы к защите — в `docs/defense.md`, а подробное описание работы — в `README.md` внутри папки работы
+- **Откат тестовых правок данных:**[cite: 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68]
+  ```bash
+  git checkout data/
+  ```[cite: 31]
+
+### Запуск
+```bash
+php -S localhost:8000 -t public public/index.php
+```[cite: 32]
+Открыть в браузере: `http://localhost:8000/cart` и `http://localhost:8000/check/cart`
