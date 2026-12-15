@@ -142,3 +142,54 @@ php -S 127.0.0.1:8000 -t public
 php -S 127.0.0.1:8000 -t public
 Открыть в браузере: http://127.0.0.1:8000
 ```
+---
+
+## Практическая работа №8: PHP MVC интернет-магазин. Модели каталога и источник данных
+- **Расположение:** папка восьмой практической работы (`public/index.php`, `public/style.css`, `src/Model/*.php`, `src/Repository/ProductRepository.php`, `src/Controller/CatalogController.php`, `views/catalog/*.php`, `data/*.json`)
+- **Описание:** Развитие MVC-приложения с добавлением строго типизированных моделей предметной области (`Product`, `Category`), паттерна `Repository` для работы с `data/products.json` и `data/categories.json`, внедрения зависимостей через конструктор, фильтрации по категории, сортировки и страницы детального просмотра товара (`/catalog/show?id=...`).
+
+### Архитектура и полный путь запроса (MVC Data Flow)
+```text
+               HTTP Запрос (URI + Query Params)
+                              │
+                              ▼
+                      [ public/index.php ]
+                              │ (передает URI)
+                              ▼
+                      [ App\Core\Router ]
+                              │ (вызывает действие контроллера)
+                              ▼
+                 [ CatalogController ]
+                     │            ▲
+      (запрашивает   │            │ (возвращает типизированные
+       коллекцию)    ▼            │  объекты Model\Product[])
+             [ ProductRepository ]
+                     │
+                     ▼ (парсит raw JSON)
+             [ data/*.json ]
+                     │
+                     ▼ (инкапсулирует свойства и правила)
+             [ Model\Product & Model\Category ]
+                     │
+                     ▼
+                 [ CatalogController ]
+                     │
+                     ▼ (передает массив объектов)
+                 [ App\Core\View ]
+                     │
+                     ▼
+ [ views/layout.php + views/catalog/{index|show}.php ]
+                     │
+                     ▼
+              Браузер пользователя
+```
+- `src/Model/Product.php` и `src/Model/Category.php` — сущности с проверкой инвариантов в конструкторе и форматированием цены (`getFormattedPrice`)
+- `src/Repository/ProductRepository.php` — чтение JSON-файлов (`products.json`, `categories.json`), фильтрация по `category_id`, сортировка (`price_asc`, `price_desc`, `name`) и поиск по `id` (`findById`)
+- `src/Controller/CatalogController.php` и `public/index.php` — инъекция `ProductRepository`, обработка маршрутов `/`, `/catalog` и `/catalog/show`, а также `404` при отсутствии товара
+- `views/catalog/index.php`, `views/catalog/show.php` и `public/style.css` — форма фильтрации и сортировки, карточки товаров, детальная страница товара с экранированием через `htmlspecialchars` и стили сетки
+
+### Запуск
+```bash
+php -S 127.0.0.1:8000 -t public
+Открыть в браузере: http://127.0.0.1:8000/catalog
+```
