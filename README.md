@@ -98,3 +98,47 @@ php -S localhost:8000 -t public
 php -S 127.0.0.1:8000 -t public
 Открыть в браузере: http://127.0.0.1:8000
 ```
+---
+
+## Практическая работа №7: PHP MVC интернет-магазин. Каркас приложения, маршрутизация и контроллеры
+- **Расположение:** папка седьмой практической работы (`public/index.php`, `public/style.css`, `public/shop-logo.svg`, `src/Core/*.php`, `src/Controller/*.php`, `views/**`, `data/pages.json`)
+- **Описание:** Каркас интернет-магазина на паттерне MVC без сторонних фреймворков с единой точкой входа (`Single Point of Entry`), автозагрузкой классов `App\`, табличным маршрутизатором (`Router`), контроллерами страниц и двухуровневым рендерингом представлений (`layout.php` + контентный шаблон).
+
+### Архитектура и поток данных (Request Lifecycle)
+```text
+               HTTP Запрос (URI)
+                       │
+                       ▼
+               [ public/index.php ] ◄── (spl_autoload_register)
+                       │
+                       ▼
+               [ App\Core\Router ]
+                 │            │
+  (если найден)  │            │ (если не найден)
+                 ▼            ▼
+      [ Controller ]     [ 404 View ]
+         │       ▲
+ (готовит│       │ (возвращает данные)
+  данные)▼       │
+      [ Dataset / Data ]
+         │
+         ▼
+      [ App\Core\View ]
+         │
+         ▼
+ [ views/layout.php + views/{page}.php ]
+         │
+         ▼
+      Клиент (Браузер)
+```
+- `public/index.php` — единая точка входа, регистрация автозагрузчика `App\`, регистрация маршрутов `/` и `/catalog`, запуск диспетчеризации
+- `src/Core/Router.php` — разбор URI и вызов нужного метода контроллера или отдача `404`
+- `src/Core/View.php` — буферизация вывода контентного шаблона и встраивание в общий макет `views/layout.php`
+- `src/Controller/HomeController.php` и `src/Controller/CatalogController.php` — подготовка данных для главной страницы и каталога с экранированием в шаблонах через `htmlspecialchars`
+- `views/` и `public/` — макет, шаблоны страниц (`home/index.php`, `catalog/index.php`, `404.php`), стили `style.css`, логотип `shop-logo.svg` и данные `data/pages.json`
+
+### Запуск
+```bash
+php -S 127.0.0.1:8000 -t public
+Открыть в браузере: http://127.0.0.1:8000
+```
