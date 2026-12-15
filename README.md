@@ -74,6 +74,7 @@ php -S localhost:8000 -t public
 - **Описание:** Учебное PHP-приложение для управления списком заметок. Реализует долговременное хранение записей в JSON, изоляцию состояния пользователя и flash-сообщения через `$_SESSION`, обработку форм по паттерну Post/Redirect/Get (PRG) и физическое разделение логики обработки запросов и представлений.
 
 ### Архитектура и реализация
+```text
                HTTP POST / GET
                       │
                       ▼
@@ -85,6 +86,7 @@ php -S localhost:8000 -t public
         [ data/notes.json ]  │
                              ▼
                     [ templates/*.php ]
+```
 
 - `public/index.php` — точка входа, переключение пользователя (`switch_user`), сброс сессии (`reset_session`), добавление заметок (`POST` + редирект) и обработка 404
 - `src/storage.php` — чтение и запись заметок в `data/notes.json` (`loadNotes`, `saveNotes`)
@@ -92,5 +94,7 @@ php -S localhost:8000 -t public
 - `data/session_scenarios.json` и `data/users.json` — тестовые сценарии сессий и список пользователей
 
 ### Запуск
+```bash
 php -S 127.0.0.1:8000 -t public
 Открыть в браузере: http://127.0.0.1:8000
+```
