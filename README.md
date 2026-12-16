@@ -490,3 +490,29 @@ src/
 | --- | ---: | ---: |
 | filter_1000 | 18.63 | 6.86 |
 | rapid_filter_switch | 10.93 | 10.12 |
+
+---
+
+# Практическая работа 15
+
+Прогноз погоды на три дня. Vue 3, Vite и Open-Meteo.
+
+## Запуск
+
+Нужен Node.js 22.12 или новее. Выполните `npm install` и `npm run dev`. Для проверки сборки выполните `npm run build` и `npm run preview`.
+
+Выберите город. Если нет сети, поставьте галочку «Демо без интернета». Демо использует один учебный прогноз из `dataset/mock_forecast.json`.
+
+## Данные
+
+Города и координаты берутся из `cities.csv`, поля запроса из `api_fields.json`, подписи погоды из `weather_codes.json`.
+
+Пример запроса:
+
+```text
+https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6176&timezone=Europe%2FMoscow&current=temperature_2m%2Cweather_code%2Cwind_speed_10m&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min&forecast_days=3&wind_speed_unit=ms
+```
+
+`current` содержит температуру, код погоды и скорость ветра. Массив `time` содержит даты, остальные массивы содержат коды погоды, минимумы и максимумы для тех же дат.
+
+`src/useWeather.js` управляет загрузкой. `src/weather.js` проверяет ответ и готовит данные для компонентов. Без выбранного города запроса нет. Ошибка сети или неверный ответ выводятся на странице.
