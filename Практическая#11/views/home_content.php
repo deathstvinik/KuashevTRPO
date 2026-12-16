@@ -1,0 +1,3 @@
+<section class="hero"><span class="badge">Практическая работа №11</span><h1>PHP MVC интернет-магазин</h1><p>Учебный проект с namespace, автозагрузкой, Router, Controller, Repository и View.</p></section>
+<div class="grid two"><section class="card"><h2>Архитектура</h2><p>Данные прочитаны из <code>dataset/architecture_checklist.csv</code>.</p><ul><?php foreach($checklist as $item): ?><li><?=e($item['item'])?> — <?=e($item['required'])?></li><?php endforeach; ?></ul></section>
+<section class="card"><h2>Маршруты</h2><table><tr><th>Метод</th><th>Путь</th><th>Статус</th></tr><?php foreach($routes as $r): ?><tr><td><?=e($r['method'])?></td><td><?=e($r['path'])?></td><td><?=e($r['expected_status'])?></td></tr><?php endforeach; ?></table></section></div>
