@@ -263,3 +263,85 @@ php -S localhost:8000 -t public public/index.php
 ### Запуск
 - Команда запуска: `php -S localhost:8000 -t public public/index.php`
 - Страницы проверки: `http://127.0.0.1:8000/checkout` и `http://127.0.0.1:8000/check/orders`
+
+---
+
+# Практическая работа №11 — PHP MVC интернет-магазин
+
+Учебный PHP MVC-проект по теме рефакторинга, автозагрузки, безопасности и проверки архитектуры[cite: 81].
+
+## Структура
+
+- `public/index.php` — единственная точка входа и простой `spl_autoload_register`[cite: 56, 81].
+- `public/style.css` — стили интерфейса и адаптивная сетка[cite: 57].
+- `src/Core` — `Router` и `View`[cite: 59, 60, 81].
+- `src/Controllers` — `HomeController`, `CatalogController`, `CartController` и `SecurityController`[cite: 65, 66, 67, 68, 81].
+- `src/Repositories` — `DatasetRepository` и `ProductRepository`[cite: 62, 63, 81].
+- `src/Models` — модель `Product`[cite: 61, 81].
+- `src/helpers.php` — вспомогательные функции (включая экранирование `e()`)[cite: 64].
+- `views` — HTML-шаблоны без чтения dataset и без бизнес-логики[cite: 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 81].
+- `dataset` — исходные CSV/JSON из задания (`architecture_checklist.csv`, `route_tests.csv`, `security_cases.json` с разделителем `;` в CSV и поддержкой UTF-8 BOM)[cite: 58, 62, 81].
+- `docs` — чек-листы и результаты проверки[cite: 52, 53, 54, 55, 81].
+- `.gitignore` — исключения для редакторов, логов, окружения и зависимостей[cite: 80].
+
+## Использование dataset
+
+Приложение читает `architecture_checklist.csv`, `route_tests.csv` и `security_cases.json` через `DatasetRepository`[cite: 62, 81]. Поэтому файлы не просто лежат в репозитории: их данные выводятся на страницах `/` и `/security`[cite: 67, 68, 81].
+
+## Документация и чек-листы (`docs/`)
+
+- `docs/checklist.md` — архитектурный чек-лист (`Router` без HTML, модели без суперглобалов, шаблоны без доступа к данным, пространства имён `App\*`, автозагрузка, обработчик `404`)[cite: 52].
+- `docs/route-tests.md` — контрольные статусы для маршрутов (`200`, `302`, `404`)[cite: 53].
+- `docs/security.md` — сценарии проверки экранирования через `e()`, отклонения `qty = -1` и обработки несуществующего `product_id = 99999`[cite: 54].
+- `docs/verification.md` — итоговый чек-лист проверки перед сдачей работы[cite: 55].
+
+## Запуск
+
+Требуется PHP 8.1+[cite: 81].
+
+```bash
+php -S localhost:8000 -t public
+```[cite: 81]
+
+Откройте порт 8000 в Codespaces[cite: 81].
+```
+## Маршруты
+
+- `GET /` — главная, checklist и route tests[cite: 67, 81].
+- `GET /catalog` — каталог[cite: 66, 81].
+- `GET /cart` — корзина[cite: 65, 81].
+- `POST /cart/add` — добавление товара[cite: 65, 81].
+- `GET /security` — security cases[cite: 68, 81].
+- неизвестный путь — 404[cite: 59, 81].
+
+## Проверка PHP
+
+```bash
+find src public -name "*.php" -print0 | xargs -0 -n1 php -l
+```[cite: 81]
+```
+## Проверка маршрутов
+
+```bash
+curl -i http://localhost:8000/
+curl -i http://localhost:8000/catalog
+curl -i http://localhost:8000/cart
+curl -i http://localhost:8000/unknown
+curl -i -X POST -d "product_id=1&qty=2" http://localhost:8000/cart/add
+```[cite: 81]
+
+Последняя команда должна дать `302`[cite: 81].
+```
+## Безопасность и обработка ошибок
+
+- пользовательский вывод проходит через `htmlspecialchars` (`e()`)[cite: 64, 81];
+- изменение корзины только POST[cite: 65, 77, 81];
+- отрицательное/нулевое количество отклоняется[cite: 65, 81];
+- неизвестный `product_id` отклоняется[cite: 65, 81];
+- неизвестный маршрут даёт 404[cite: 59, 81];
+- после POST выполняется redirect[cite: 65, 81];
+- необработанные исключения (`Throwable`) перехватываются в `public/index.php`: подробности записываются через `error_log()`, а в ответ возвращается статус `500` и нейтральное сообщение без технических деталей[cite: 55, 56].
+
+## Ограничения
+
+Это учебная версия: без БД, авторизации, оплаты, CSRF-токенов и полноценного оформления заказа[cite: 81]. Товары для демонстрации находятся в `ProductRepository`[cite: 63, 81].
